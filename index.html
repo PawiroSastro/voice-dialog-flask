@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Dialog Voice Generator - Project Mode + Effects</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        h2 {
+            color: #0f172a;
+            margin-top: 25px;
+        }
+
+        textarea, select, input, button {
+            width: 100%;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 320px;
+            line-height: 1.7;
+            font-family: Consolas, monospace;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .note {
+            background: #e0f2fe;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .speaker-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .download-link {
+            display: none;
+            text-align: center;
+            background: #16a34a;
+            color: white;
+            padding: 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .danger {
+            background: #dc2626;
+        }
+
+        .success {
+            background: #16a34a;
+        }
+
+        .part-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .part-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .meta {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.6;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎙 AI Dialog Voice Generator - Mode Project + Efek Suara</h1>
+
+    <div class="note">
+        Mode ini cocok untuk dialog panjang/perkuliahan. Buat audio per bagian, preview dulu, simpan part, lalu gabungkan semua saat final download.
+        <br><b>Efek suara</b> membantu membedakan karakter seperti Bass Berat, Treble Cerah, Radio Formal, Echo Ruangan, Robot, dan Soft.
+    </div>
+
+    <div class="buttons">
+        <button type="button" onclick="newProject()">🆕 Buat Project Baru</button>
+        <button type="button" onclick="mergeProject()" class="success">🔗 Gabung Semua Part</button>
+        <button type="button" onclick="cleanTemp()" class="danger">🧹 Bersihkan File Sementara</button>
+    </div>
+
+    <div class="status" id="projectStatus">Project belum dibuat.</div>
+
+    <form id="voiceForm">
+
+        <input type="hidden" name="project_id" id="project_id">
+
+        <label>Judul Part</label>
+        <input type="text" name="part_title" id="part_title" value="Part 1 - Pembukaan">
+
+        <label>Pilih Bahasa Utama</label>
+        <select name="language" id="language">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English</option>
+            <option value="jv">Bahasa Jawa</option>
+        </select>
+
+        <h2>🎤 Pengisi Suara dan Efek</h2>
+
+        <div class="grid">
+
+            <div class="speaker-box">
+                <label>Pewawancara - Voice</label>
+                <select name="voice_pewawancara">
+                    <option value="andika" selected>🇮🇩 Andika - Pria muda</option>
+                    <option value="budi">🇮🇩 Budi - Pria berat</option>
+                    <option value="rizal">🇮🇩 Rizal - Pria formal</option>
+                    <option value="dimas">🇮🇩 Dimas - Pria cepat</option>
+                    <option value="fajar">🇮🇩 Fajar - Pria tenang</option>
+                    <option value="siti">🇮🇩 Siti - Wanita lembut</option>
+                    <option value="johana">🇮🇩 Johana - Wanita tegas</option>
+                    <option value="rina">🇮🇩 Rina - Wanita ceria</option>
+                    <option value="ayu">🇮🇩 Ayu - Wanita natural</option>
+                    <option value="putri">🇮🇩 Putri - Wanita halus</option>
+                    <option value="guy">🇺🇸 Guy - English Male</option>
+                    <option value="ryan">🇬🇧 Ryan - British Male</option>
+                    <option value="jenny">🇺🇸 Jenny - English Female</option>
+                    <option value="sonia">🇬🇧 Sonia - British Female</option>
+                </select>
+                <label>Pewawancara - Efek</label>
+                <select name="effect_pewawancara">
+                    <option value="default" selected>Default Karakter</option>
+                    <option value="normal">Normal</option>
+                    <option value="bass">Bass Berat</option>
+                    <option value="treble">Treble Cerah</option>
+                    <option value="radio">Radio Formal</option>
+                    <option value="echo">Echo Ruangan</option>
+                    <option value="robot">Robot Ringan</option>
+                    <option value="soft">Soft Lembut</option>
+                </select>
+            </div>
+
+            <div class="speaker-box">
+                <label>Narasumber - Voice</label>
+                <select name="voice_narasumber">
+                    <option value="andika">🇮🇩 Andika - Pria muda</option>
+                    <option value="budi">🇮🇩 Budi - Pria berat</option>
+                    <option value="rizal">🇮🇩 Rizal - Pria formal</option>
+                    <option value="dimas">🇮🇩 Dimas - Pria cepat</option>
+                    <option value="fajar">🇮🇩 Fajar - Pria tenang</option>
+                    <option value="siti" selected>🇮🇩 Siti - Wanita lembut</option>
+                    <option value="johana">🇮🇩 Johana - Wanita tegas</option>
+                    <option value="rina">🇮🇩 Rina - Wanita ceria</option>
+                    <option value="ayu">🇮🇩 Ayu - Wanita natural</option>
+                    <option value="putri">🇮🇩 Putri - Wanita halus</option>
+                    <option value="guy">🇺🇸 Guy - English Male</option>
+                    <option value="ryan">🇬🇧 Ryan - British Male</option>
+                    <option value="jenny">🇺🇸 Jenny - English Female</option>
+                    <option value="sonia">🇬🇧 Sonia - British Female</option>
+                </select>
+                <label>Narasumber - Efek</label>
+                <select name="effect_narasumber">
+                    <option value="default" selected>Default Karakter</option>
+                    <option value="normal">Normal</option>
+                    <option value="bass">Bass Berat</option>
+                    <option value="treble">Treble Cerah</option>
+                    <option value="radio">Radio Formal</option>
+                    <option value="echo">Echo Ruangan</option>
+                    <option value="robot">Robot Ringan</option>
+                    <option value="soft">Soft Lembut</option>
+                </select>
+            </div>
+
+            <div class="speaker-box">
+                <label>Moderator - Voice</label>
+                <select name="voice_moderator">
+                    <option value="andika">🇮🇩 Andika - Pria muda</option>
+                    <option value="budi">🇮🇩 Budi - Pria berat</option>
+                    <option value="rizal" selected>🇮🇩 Rizal - Pria formal</option>
+                    <option value="dimas">🇮🇩 Dimas - Pria cepat</option>
+                    <option value="fajar">🇮🇩 Fajar - Pria tenang</option>
+                    <option value="siti">🇮🇩 Siti - Wanita lembut</option>
+                    <option value="johana">🇮🇩 Johana - Wanita tegas</option>
+                    <option value="rina">🇮🇩 Rina - Wanita ceria</option>
+                    <option value="ayu">🇮🇩 Ayu - Wanita natural</option>
+                    <option value="putri">🇮🇩 Putri - Wanita halus</option>
+                    <option value="guy">🇺🇸 Guy - English Male</option>
+                    <option value="ryan">🇬🇧 Ryan - British Male</option>
+                    <option value="jenny">🇺🇸 Jenny - English Female</option>
+                    <option value="sonia">🇬🇧 Sonia - British Female</option>
+                </select>
+                <label>Moderator - Efek</label>
+                <select name="effect_moderator">
+                    <option value="default" selected>Default Karakter</option>
+                    <option value="normal">Normal</option>
+                    <option value="bass">Bass Berat</option>
+                    <option value="treble">Treble Cerah</option>
+                    <option value="radio">Radio Formal</option>
+                    <option value="echo">Echo Ruangan</option>
+                    <option value="robot">Robot Ringan</option>
+                    <option value="soft">Soft Lembut</option>
+                </select>
+            </div>
+
+            <div class="speaker-box">
+                <label>Peserta - Voice</label>
+                <select name="voice_peserta">
+                    <option value="andika">🇮🇩 Andika - Pria muda</option>
+                    <option value="budi">🇮🇩 Budi - Pria berat</option>
+                    <option value="rizal">🇮🇩 Rizal - Pria formal</option>
+                    <option value="dimas">🇮🇩 Dimas - Pria cepat</option>
+                    <option value="fajar">🇮🇩 Fajar - Pria tenang</option>
+                    <option value="siti">🇮🇩 Siti - Wanita lembut</option>
+                    <option value="johana" selected>🇮🇩 Johana - Wanita tegas</option>
+                    <option value="rina">🇮🇩 Rina - Wanita ceria</option>
+                    <option value="ayu">🇮🇩 Ayu - Wanita natural</option>
+                    <option value="putri">🇮🇩 Putri - Wanita halus</option>
+                    <option value="guy">🇺🇸 Guy - English Male</option>
+                    <option value="ryan">🇬🇧 Ryan - British Male</option>
+                    <option value="jenny">🇺🇸 Jenny - English Female</option>
+                    <option value="sonia">🇬🇧 Sonia - British Female</option>
+                </select>
+                <label>Peserta - Efek</label>
+                <select name="effect_peserta">
+                    <option value="default" selected>Default Karakter</option>
+                    <option value="normal">Normal</option>
+                    <option value="bass">Bass Berat</option>
+                    <option value="treble">Treble Cerah</option>
+                    <option value="radio">Radio Formal</option>
+                    <option value="echo">Echo Ruangan</option>
+                    <option value="robot">Robot Ringan</option>
+                    <option value="soft">Soft Lembut</option>
+                </select>
+            </div>
+
+            <div class="speaker-box">
+                <label>Narator - Voice</label>
+                <select name="voice_narator">
+                    <option value="andika">🇮🇩 Andika - Pria muda</option>
+                    <option value="budi">🇮🇩 Budi - Pria berat</option>
+                    <option value="rizal">🇮🇩 Rizal - Pria formal</option>
+                    <option value="dimas">🇮🇩 Dimas - Pria cepat</option>
+                    <option value="fajar" selected>🇮🇩 Fajar - Pria tenang</option>
+                    <option value="siti">🇮🇩 Siti - Wanita lembut</option>
+                    <option value="johana">🇮🇩 Johana - Wanita tegas</option>
+                    <option value="rina">🇮🇩 Rina - Wanita ceria</option>
+                    <option value="ayu">🇮🇩 Ayu - Wanita natural</option>
+                    <option value="putri">🇮🇩 Putri - Wanita halus</option>
+                    <option value="guy">🇺🇸 Guy - English Male</option>
+                    <option value="ryan">🇬🇧 Ryan - British Male</option>
+                    <option value="jenny">🇺🇸 Jenny - English Female</option>
+                    <option value="sonia">🇬🇧 Sonia - British Female</option>
+                </select>
+                <label>Narator - Efek</label>
+                <select name="effect_narator">
+                    <option value="default" selected>Default Karakter</option>
+                    <option value="normal">Normal</option>
+                    <option value="bass">Bass Berat</option>
+                    <option value="treble">Treble Cerah</option>
+                    <option value="radio">Radio Formal</option>
+                    <option value="echo">Echo Ruangan</option>
+                    <option value="robot">Robot Ringan</option>
+                    <option value="soft">Soft Lembut</option>
+                </select>
+            </div>
+
+        </div>
+
+        <h2>📝 Dialog Part</h2>
+
+        <textarea name="dialog" id="dialog">Pewawancara:
+Selamat pagi, hari ini kita akan memulai perkuliahan dengan topik kewirausahaan digital.
+
+Narasumber:
+Baik, saya siap mengikuti pembahasan hari ini.
+
+Narator:
+Bagian pertama ini berisi pembukaan materi perkuliahan.</textarea>
+
+        <div class="buttons">
+            <button type="button" onclick="previewPart()">🎧 Preview Part Ini</button>
+            <button type="button" onclick="savePart()" class="success">➕ Simpan Part</button>
+            <button type="button" onclick="clearDialog()" class="danger">🧹 Bersihkan Dialog</button>
+        </div>
+
+    </form>
+
+    <div class="status" id="status">Siap...</div>
+
+    <audio id="previewAudio" controls style="display:none;"></audio>
+
+    <a id="previewDownload" class="download-link" href="#">⬇ Download Part Preview</a>
+
+    <h2>📚 Daftar Part Tersimpan</h2>
+
+    <div id="partsList">
+        Belum ada part tersimpan.
+    </div>
+
+    <h2>🎧 Final Audio</h2>
+
+    <audio id="finalAudio" controls style="display:none;"></audio>
+
+    <a id="finalDownload" class="download-link" href="#">⬇ Download Final MP3</a>
+
+    <div class="footer">
+        AI Dialog Voice Generator - Project Mode + Voice Effects | Flask + Edge TTS + FFmpeg
+    </div>
+
+</div>
+
+<script>
+let currentProjectId = localStorage.getItem("voice_project_id") || "";
+
+window.onload = function() {
+    if (currentProjectId) {
+        document.getElementById("project_id").value = currentProjectId;
+        document.getElementById("projectStatus").innerText =
+            "Project aktif: " + currentProjectId;
+        loadProject();
+    }
+};
+
+function newProject() {
+    fetch("/new_project")
+    .then(response => response.json())
+    .then(data => {
+        currentProjectId = data.project_id;
+        localStorage.setItem("voice_project_id", currentProjectId);
+
+        document.getElementById("project_id").value = currentProjectId;
+        document.getElementById("projectStatus").innerText =
+            "Project aktif: " + currentProjectId;
+
+        document.getElementById("partsList").innerHTML = "Belum ada part tersimpan.";
+        document.getElementById("status").innerText = "✅ Project baru dibuat.";
+    })
+    .catch(error => {
+        console.error(error);
+        document.getElementById("status").innerText = "❌ Gagal membuat project.";
+    });
+}
+
+function previewPart() {
+    const form = document.getElementById("voiceForm");
+    const formData = new FormData(form);
+
+    const status = document.getElementById("status");
+    const audio = document.getElementById("previewAudio");
+    const download = document.getElementById("previewDownload");
+
+    status.innerText = "⏳ Membuat preview part...";
+    audio.style.display = "none";
+    download.style.display = "none";
+
+    fetch("/preview_part", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            status.innerText = "⚠️ " + data.error;
+            return;
+        }
+
+        audio.src = data.audio_url;
+        audio.style.display = "block";
+        audio.load();
+
+        download.href = "/download?file=" + encodeURIComponent(data.audio_url);
+        download.style.display = "block";
+
+        status.innerText = "✅ Preview part berhasil dibuat.";
+    })
+    .catch(error => {
+        console.error(error);
+        status.innerText = "❌ Gagal membuat preview. Cek terminal.";
+    });
+}
+
+function savePart() {
+    if (!currentProjectId) {
+        document.getElementById("status").innerText = "⚠️ Buat project baru dulu.";
+        return;
+    }
+
+    const form = document.getElementById("voiceForm");
+    const formData = new FormData(form);
+
+    const status = document.getElementById("status");
+    status.innerText = "⏳ Menyimpan part...";
+
+    fetch("/save_part", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            status.innerText = "⚠️ " + data.error;
+            return;
+        }
+
+        status.innerText = "✅ Part berhasil disimpan.";
+        renderParts(data.project);
+
+        const partCount = data.project.parts.length + 1;
+        document.getElementById("part_title").value = "Part " + partCount;
+    })
+    .catch(error => {
+        console.error(error);
+        status.innerText = "❌ Gagal menyimpan part. Cek terminal.";
+    });
+}
+
+function loadProject() {
+    fetch("/get_project?project_id=" + encodeURIComponent(currentProjectId))
+    .then(response => response.json())
+    .then(project => {
+        renderParts(project);
+    })
+    .catch(error => {
+        console.error(error);
+    });
+}
+
+function formatDuration(seconds) {
+    seconds = Math.floor(seconds || 0);
+
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+
+    if (h > 0) {
+        return h + " jam " + m + " menit " + s + " detik";
+    }
+
+    if (m > 0) {
+        return m + " menit " + s + " detik";
+    }
+
+    return s + " detik";
+}
+
+function renderParts(project) {
+    const container = document.getElementById("partsList");
+
+    if (!project.parts || project.parts.length === 0) {
+        container.innerHTML = "Belum ada part tersimpan.";
+        return;
+    }
+
+    let html = "";
+
+    project.parts.forEach((part, index) => {
+        const audioUrl = "/" + part.audio_file;
+
+        html += `
+            <div class="part-card">
+                <div class="part-title">
+                    ${index + 1}. ${part.title}
+                </div>
+
+                <div class="meta">
+                    ⏱ Durasi: ${formatDuration(part.duration_seconds)}
+                    &nbsp; | &nbsp;
+                    💾 Ukuran: ${part.file_size_mb || 0} MB
+                </div>
+
+                <audio controls src="${audioUrl}"></audio>
+
+                <div class="buttons">
+                    <a class="download-link"
+                       style="display:block;"
+                       href="/download?file=${encodeURIComponent(audioUrl)}">
+                       ⬇ Download Part
+                    </a>
+
+                    <button type="button"
+                            class="danger"
+                            onclick="deletePart('${part.id}')">
+                        🗑 Hapus Part
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function deletePart(partId) {
+    if (!currentProjectId) return;
+
+    const formData = new FormData();
+    formData.append("project_id", currentProjectId);
+    formData.append("part_id", partId);
+
+    document.getElementById("status").innerText = "⏳ Menghapus part...";
+
+    fetch("/delete_part", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(project => {
+        renderParts(project);
+        document.getElementById("status").innerText = "✅ Part dihapus.";
+    })
+    .catch(error => {
+        console.error(error);
+        document.getElementById("status").innerText = "❌ Gagal menghapus part.";
+    });
+}
+
+function mergeProject() {
+    if (!currentProjectId) {
+        document.getElementById("status").innerText = "⚠️ Buat project baru dulu.";
+        return;
+    }
+
+    const status = document.getElementById("status");
+    const finalAudio = document.getElementById("finalAudio");
+    const finalDownload = document.getElementById("finalDownload");
+
+    status.innerText = "⏳ Menggabungkan semua part...";
+    finalAudio.style.display = "none";
+    finalDownload.style.display = "none";
+
+    fetch("/merge_project?project_id=" + encodeURIComponent(currentProjectId))
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            status.innerText = "⚠️ " + data.error;
+            return;
+        }
+
+        finalAudio.src = data.final_url;
+        finalAudio.style.display = "block";
+        finalAudio.load();
+
+        finalDownload.href = "/download?file=" + encodeURIComponent(data.final_url);
+        finalDownload.style.display = "block";
+
+        status.innerText = "✅ Semua part berhasil digabung.";
+    })
+    .catch(error => {
+        console.error(error);
+        status.innerText = "❌ Gagal menggabungkan part. Cek terminal.";
+    });
+}
+
+function cleanTemp() {
+    if (!confirm("Bersihkan semua file preview sementara? Part yang sudah disimpan tetap aman.")) {
+        return;
+    }
+
+    document.getElementById("status").innerText = "⏳ Membersihkan file sementara...";
+
+    fetch("/clean_temp", {
+        method: "POST"
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("status").innerText = "✅ " + data.message;
+    })
+    .catch(error => {
+        console.error(error);
+        document.getElementById("status").innerText = "❌ Gagal membersihkan file sementara.";
+    });
+}
+
+function clearDialog() {
+    document.getElementById("dialog").value = "";
+    document.getElementById("status").innerText = "🧹 Dialog dibersihkan.";
+}
+</script>
+
+</body>
+</html>
